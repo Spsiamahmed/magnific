@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magnific.ai | Tool by SP Siam Ahmed</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Hind Siliguri', sans-serif; background: #fdfcff; }
+        .glass-card { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.3); }
+        .purple-gradient { background: linear-gradient(135deg, #a855f7 0%, #7e22ce 100%); }
+        .nav-item.active { color: #9333ea; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        #toast { transform: translateX(-50%) translateY(100px); transition: all 0.4s ease; }
+        #toast.show { transform: translateX(-50%) translateY(0); }
+    </style>
+</head>
+<body class="pb-24">
+
+    <div id="toast" class="fixed bottom-28 left-1/2 z-[100] glass-card px-6 py-3 rounded-2xl shadow-xl flex items-center gap-3">
+        <i data-lucide="check-circle-2" class="w-5 h-5 text-purple-600"></i>
+        <span id="toastMsg" class="text-sm font-semibold text-slate-800"></span>
+    </div>
+
+    <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-md px-6 py-5 flex justify-between items-center border-b border-purple-50">
+        <div class="flex flex-col">
+            <h1 class="text-2xl font-bold text-purple-900 leading-none">Magnific<span class="text-purple-500">.ai</span></h1>
+            <a href="https://spsiamahmed.github.io/main/" target="_blank" class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1 hover:text-purple-600 transition">
+                By SP Siam Ahmed
+            </a>
+        </div>
+        <a href="https://spsiamahmed.github.io/nlithagency/" target="_blank" class="bg-purple-100 p-2.5 rounded-full text-purple-600 shadow-sm">
+            <i data-lucide="file-up" class="w-5 h-5"></i>
+        </a>
+    </header>
+
+    <main class="max-w-xl mx-auto px-6 py-8">
+        
+        <div id="home" class="tab-panel active">
+            <div id="loadingOverlay" class="hidden mb-6 bg-white p-4 rounded-3xl border border-purple-50 shadow-sm">
+                <div class="flex justify-between text-[10px] font-bold text-purple-600 mb-2">
+                    <span>প্রসেসিং হচ্ছে...</span>
+                    <span id="percentText">0%</span>
+                </div>
+                <div class="w-full h-1.5 bg-purple-50 rounded-full overflow-hidden">
+                    <div id="progressBar" class="h-full purple-gradient transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div id="dropZone" class="bg-white border-2 border-dashed border-purple-200 rounded-[2.5rem] p-10 text-center hover:bg-purple-50/50 transition-colors cursor-pointer mb-8 shadow-sm">
+                <input type="file" id="mainInput" multiple accept="image/*" class="hidden">
+                <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4 text-purple-600">
+                    <i data-lucide="image" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-lg font-bold text-purple-900">ছবি আপলোড করুন</h3>
+            </div>
+
+            <div id="assetWrap" class="hidden mb-8">
+                <div class="flex justify-between items-center mb-4 px-2">
+                    <span class="text-xs font-bold text-slate-500">সিলেক্ট করা ছবি (<span id="countDisplay">0</span>)</span>
+                    <button id="clearBtn" class="text-xs font-bold text-red-500">মুছুন</button>
+                </div>
+                <div id="assetGrid" class="grid grid-cols-3 gap-3"></div>
+            </div>
+
+            <div class="bg-white rounded-[2.5rem] p-8 shadow-xl border border-purple-50 space-y-5">
+                <label class="flex items-center gap-3 cursor-pointer">
+                    <input type="checkbox" id="wmToggle" checked class="w-5 h-5 rounded accent-purple-600">
+                    <span class="text-sm font-semibold text-slate-700">ওয়াটারমার্ক দিন</span>
+                </label>
+                <button id="genBtn" class="w-full purple-gradient text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 active:scale-95 transition-all">
+                    <span>পিডিএফ তৈরি করুন</span>
+                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="settings" class="tab-panel">
+            <h2 class="text-2xl font-bold text-purple-900 mb-6">অ্যাপ তথ্য</h2>
+            <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm space-y-4">
+                <div class="flex justify-between items-center border-b pb-4">
+                    <div>
+                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Developer</p>
+                        <p class="text-sm font-semibold text-slate-800">SP Siam Ahmed</p>
+                    </div>
+                    <a href="https://spsiamahmed.github.io/main/" target="_blank" class="bg-purple-50 text-purple-600 p-2 rounded-xl">
+                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                    </a>
+                </div>
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Product Of</p>
+                        <p class="text-sm font-semibold text-slate-800">Nlith Agency</p>
+                    </div>
+                    <a href="https://spsiamahmed.github.io/nlithagency/" target="_blank" class="bg-purple-50 text-purple-600 p-2 rounded-xl">
+                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <nav class="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-lg border-t border-purple-50 px-10 py-4 flex justify-between items-center z-50 rounded-t-[2.5rem] md:max-w-xl md:mx-auto">
+        <button onclick="App.tab(event, 'home')" class="nav-item active flex flex-col items-center gap-1">
+            <i data-lucide="home" class="w-6 h-6"></i>
+            <span class="text-[10px] font-bold">Home</span>
+        </button>
+        <button onclick="window.open('https://spsiamahmed.github.io/nlithagency/', '_blank')" class="text-slate-300 flex flex-col items-center gap-1">
+            <i data-lucide="layout" class="w-6 h-6"></i>
+            <span class="text-[10px] font-bold">Agency</span>
+        </button>
+        <button onclick="App.tab(event, 'settings')" class="nav-item text-slate-300 flex flex-col items-center gap-1">
+            <i data-lucide="settings" class="w-6 h-6"></i>
+            <span class="text-[10px] font-bold">Settings</span>
+        </button>
+    </nav>
+
+    <script>
+        const App = {
+            files: [],
+            init() { lucide.createIcons(); this.bind(); },
+            bind() {
+                document.getElementById('dropZone').onclick = () => document.getElementById('mainInput').click();
+                document.getElementById('mainInput').onchange = (e) => this.handleFiles(e.target.files);
+                document.getElementById('clearBtn').onclick = () => this.clear();
+                document.getElementById('genBtn').onclick = () => this.generate();
+            },
+            toast(msg) {
+                const t = document.getElementById('toast');
+                document.getElementById('toastMsg').innerText = msg;
+                t.classList.add('show');
+                setTimeout(() => t.classList.remove('show'), 3000);
+            },
+            tab(e, id) {
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                document.querySelectorAll('.nav-item').forEach(b => b.classList.add('text-slate-300'));
+                document.getElementById(id).classList.add('active');
+                e.currentTarget.classList.remove('text-slate-300');
+                e.currentTarget.classList.add('active');
+            },
+            async handleFiles(files) {
+                for (let file of files) {
+                    if (!file.type.startsWith('image/')) continue;
+                    const compressed = await this.compress(file);
+                    this.files.push({ id: Date.now() + Math.random(), src: compressed });
+                }
+                this.render();
+                this.toast('ছবি যুক্ত করা হয়েছে');
+            },
+            compress(file) {
+                return new Promise((res) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const canvas = document.createElement('canvas');
+                            const max = 1200;
+                            let w = img.width, h = img.height;
+                            if (w > max) { h = (max/w)*h; w = max; }
+                            canvas.width = w; canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, w, h);
+                            res(canvas.toDataURL('image/jpeg', 0.8));
+                        };
+                        img.src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            },
+            render() {
+                const grid = document.getElementById('assetGrid');
+                const wrap = document.getElementById('assetWrap');
+                document.getElementById('countDisplay').innerText = this.files.length;
+                if (this.files.length > 0) {
+                    wrap.classList.remove('hidden');
+                    grid.innerHTML = this.files.map(f => `
+                        <div class="relative aspect-square rounded-2xl overflow-hidden bg-slate-100 border">
+                            <img src="${f.src}" class="w-full h-full object-cover">
+                        </div>
+                    `).join('');
+                } else { wrap.classList.add('hidden'); }
+            },
+            clear() { this.files = []; this.render(); },
+            async generate() {
+                if (this.files.length === 0) return this.toast('ছবি সিলেক্ট করুন');
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const overlay = document.getElementById('loadingOverlay');
+                overlay.classList.remove('hidden');
+
+                for (let i = 0; i < this.files.length; i++) {
+                    if (i > 0) pdf.addPage();
+                    const img = this.files[i].src;
+                    const pw = pdf.internal.pageSize.getWidth();
+                    const ph = pdf.internal.pageSize.getHeight();
+                    pdf.addImage(img, 'JPEG', 10, 10, pw-20, ph-30);
+                    if (document.getElementById('wmToggle').checked) {
+                        pdf.setFontSize(8); pdf.setTextColor(180);
+                        pdf.text("SP SIAM AHMED | Nlith Agency", pw/2, ph-10, {align:'center'});
+                    }
+                    document.getElementById('progressBar').style.width = ((i+1)/this.files.length * 100) + '%';
+                    document.getElementById('percentText').innerText = Math.round((i+1)/this.files.length * 100) + '%';
+                }
+                pdf.save('Magnific_AI_Export.pdf');
+                setTimeout(() => overlay.classList.add('hidden'), 1000);
+                this.toast('পিডিএফ ডাউনলোড হয়েছে! 🔥');
+            }
+        };
+        App.init();
+    </script>
+</body>
+</html>
